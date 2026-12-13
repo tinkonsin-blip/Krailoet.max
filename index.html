@@ -21,6 +21,9 @@
 .modal-content .rule b{font-size:14px;line-height:1.65}
 body.modal-open{overflow:hidden}
 
+
+
+
 </style>
 </head>
 <body>
@@ -202,4 +205,52 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 function tick(){document.getElementById('clock').textContent=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'medium'}).format(new Date())}
 tick();setInterval(tick,1000);
 </script>
+
+<style>
+.music-toggle{position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid rgba(180,150,255,.42);border-radius:999px;background:rgba(20,18,38,.94);color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 8px 28px #0008;backdrop-filter:blur(12px);cursor:pointer}
+.music-toggle:active{transform:scale(.97)}
+.music-toggle .music-icon{font-size:17px;line-height:1}
+.music-toggle:focus-visible{outline:2px solid #b89aff;outline-offset:3px}
+</style>
+<audio id="siteMusic" preload="auto" loop playsinline>
+  <source src="website_music_only.mp3" type="audio/mpeg">
+  <source src="website_music_only.m4a" type="audio/mp4">
+</audio>
+<button class="music-toggle" id="musicToggle" type="button" aria-label="เปิดเพลง" aria-pressed="false">
+  <span class="music-icon" id="musicIcon">♫</span><span id="musicLabel">เปิดเพลง</span>
+</button>
+<script>
+(function(){
+  const audio=document.getElementById('siteMusic');
+  const button=document.getElementById('musicToggle');
+  const icon=document.getElementById('musicIcon');
+  const label=document.getElementById('musicLabel');
+  if(!audio||!button)return;
+  button.addEventListener('click',async function(){
+    if(audio.paused){
+      try{
+        await audio.play();
+        label.textContent='ปิดเพลง';
+        icon.textContent='♫';
+        button.setAttribute('aria-label','ปิดเพลง');
+        button.setAttribute('aria-pressed','true');
+      }catch(e){
+        label.textContent='เล่นไม่ได้ - ตรวจไฟล์เพลง';
+      }
+    }else{
+      audio.pause();
+      label.textContent='เปิดเพลง';
+      icon.textContent='♫';
+      button.setAttribute('aria-label','เปิดเพลง');
+      button.setAttribute('aria-pressed','false');
+    }
+  });
+  audio.addEventListener('error',function(){label.textContent='โหลดเพลงไม่สำเร็จ';});
+  audio.addEventListener('ended',function(){
+    label.textContent='เปิดเพลง';
+    button.setAttribute('aria-pressed','false');
+  });
+})();
+</script>
+
 </body></html>
